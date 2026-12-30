@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Глубже света</title>
+<meta name="claude:search" content="Анимированный сайт о погружении в океан в стиле Liquid Glass. Прокрутка ведёт от поверхности до дна: меняются вода, обитатели и показания глубины. Есть стеклянная капля-линза и ползунок прозрачности стекла. An ocean depth scrolling experience.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Unbounded:wght@300;700&display=swap" rel="stylesheet">
+<style>
+:root{--tint:.2;--blur:18px;--bio:#6ff7e8;--sea:#06263a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--sea:#031522}}
+html{scroll-behavior:smooth}
+*{box-sizing:border-box;margin:0}
+body{background:var(--sea);color:#f2fdff;font:400 16px/1.65 Manrope,system-ui,sans-serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+h1,h2,b.n{font-family:Unbounded,system-ui,sans-serif;line-height:1.1}
+.g{position:relative;isolation:isolate;border-radius:36px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 50%,rgba(255,255,255,.07)),rgba(4,20,38,var(--tint));-webkit-backdrop-filter:blur(var(--blur)) saturate(190%) brightness(1.06);backdrop-filter:blur(var(--blur)) saturate(190%) brightness(1.06);box-shadow:inset 1.5px 1.5px 1px -.5px #fff9,inset -1.5px -1.5px 1px -.5px #fff6,inset 0 0 26px #ffffff14,0 24px 60px #0006}
+.g::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(260px circle at var(--mx,20%) var(--my,0%),#ffffff38,transparent 70%)}
+nav.g{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));left:50%;translate:-50%;display:flex;padding:5px;border-radius:40px;white-space:nowrap}
+nav button{position:relative;background:none;border:0;color:inherit;font:600 12px Manrope,sans-serif;padding:9px 9px;cursor:pointer}
+#ind{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:30px;background:#ffffff2b;box-shadow:inset 1px 1px 1px #fff9,inset -1px -1px 1px #fff5;transition:.6s cubic-bezier(.4,1.7,.4,1)}
+section{min-height:115vh;display:flex;align-items:flex-end;padding:100px 18px 130px;max-width:1100px;margin:auto}
+article{width:100%;max-width:440px;padding:30px 26px;opacity:0;transform:translateY(60px) scale(.9);transition:opacity .7s,transform .9s cubic-bezier(.3,1.5,.4,1)}
+article.in{opacity:1;transform:none}
+h2{font-size:clamp(24px,6vw,34px);font-weight:700;margin-bottom:6px}
+.r{color:var(--bio);font-weight:600;margin-bottom:12px}
+.f{display:flex;gap:10px;margin-top:20px}
+.f div{flex:1;padding:12px 14px;border-radius:22px;background:#ffffff12;box-shadow:inset 1px 1px 1px #fff5;font-size:12px;line-height:1.35}
+b.n{display:block;font-size:18px;font-weight:300;margin-bottom:4px}
+#hero{min-height:100vh;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1{font-size:clamp(38px,12vw,108px);font-weight:700;letter-spacing:-.03em;background:linear-gradient(170deg,#fff 30%,#ffffff55 55%,#c9fff8 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 30px #00314a99)}
+#hero p{max-width:420px;margin:22px 0 32px}
+.btn{font:600 16px Manrope,sans-serif;color:inherit;border:0;padding:16px 32px;border-radius:40px;cursor:pointer;transition:transform .35s cubic-bezier(.3,2,.4,1)}
+.btn:active{transform:scale(1.12,.9)}
+:focus-visible{outline:2px solid var(--bio);outline-offset:3px}
+#hud{position:fixed;z-index:5;left:50%;translate:-50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:18px;padding:11px 24px;border-radius:40px;white-space:nowrap;font-size:11px;text-align:center;line-height:1.3}
+#hud b{display:block;font:300 15px Unbounded,sans-serif;font-variant-numeric:tabular-nums;min-width:68px}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--bio);height:34px}
+input[type=checkbox]{appearance:none;width:58px;height:32px;border-radius:30px;background:#ffffff26;position:relative;cursor:pointer;transition:.3s}
+input[type=checkbox]::after{content:"";position:absolute;width:34px;height:26px;top:3px;left:3px;border-radius:20px;background:#fff;transition:.45s cubic-bezier(.4,1.8,.4,1)}
+input:checked[type=checkbox]{background:#2fd3a8}
+input:checked[type=checkbox]::after{left:21px}
+#drop{position:fixed;z-index:4;width:120px;height:120px;border-radius:50%;right:14px;top:17vh;touch-action:none;cursor:grab;-webkit-backdrop-filter:blur(1px) brightness(1.2) saturate(1.6);backdrop-filter:blur(1px) brightness(1.2) saturate(1.6);box-shadow:inset 3px 4px 6px -2px #fff,inset -3px -4px 8px -2px #9ff,inset 0 0 22px #fff4,0 16px 34px #0007;animation:wob 6s ease-in-out infinite}
+@keyframes wob{33%{border-radius:46% 54% 52% 48%}66%{border-radius:53% 47% 45% 55%}}
+@media(min-width:800px){section{align-items:center}section:nth-of-type(odd):not(#hero){justify-content:flex-end}#drop{right:12vw}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+#ph{position:fixed;inset:0;z-index:-2;overflow:hidden}
+#ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:kb 22s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.14) translate(-2%,-2%)}}
+small{display:block;margin-top:14px;font-size:11px;opacity:.7}
+</style></head><body>
+<div id="ph" aria-hidden="true"><img src="https://s3.amazonaws.com/s3-east-testmedia-noaa.woc.noaa.gov/dam/Photos/legacy/pl23_reef1405.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><img src="https://s3.amazonaws.com/s3-east-testmedia-noaa.woc.noaa.gov/dam/Photos/legacy/pl23_expn7885.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><img src="https://s3.amazonaws.com/s3-east-testmedia-noaa.woc.noaa.gov/dam/Photos/legacy/pl23_expn7085.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><img src="https://s3.amazonaws.com/s3-east-testmedia-noaa.woc.noaa.gov/dam/Photos/legacy/pl23_expl1113.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"><img src="https://s3.amazonaws.com/s3-east-testmedia-noaa.woc.noaa.gov/dam/Photos/legacy/pl23_expn7903.jpg" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute"><filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage id="map" width="120" height="120" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="55" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<nav class="g" aria-label="Зоны океана"><i id="ind"></i><button>Свет</button><button>Сумерки</button><button>Полночь</button><button>Абисс</button><button>Хадаль</button></nav>
+<div id="drop" title="Перетащите каплю"></div>
+<main>
+<section id="hero"><h1>Глубже<br>света</h1><p>Одиннадцать километров воды в одной прокрутке. Коснитесь океана, и он засветится в ответ.</p><button class="btn g" id="go">Нырнуть</button></section>
+<section class="z"><article class="g"><h2>Солнечная зона</h2><p class="r">0–200 метров</p><p>Здесь хватает света для фотосинтеза. Крошечный планктон кормит почти всю океанскую жизнь и даёт около половины кислорода планеты.</p><div class="f"><div><b class="n">~1%</b>света остаётся у нижней границы в чистой воде</div><div><b class="n">21 атм</b>давление на 200 метрах</div></div><small>На фото: стая рыб в солнечном свете, Палау. NOAA</small></article></section>
+<section class="z"><article class="g"><h2>Сумеречная зона</h2><p class="r">200–1000 метров</p><p>Каждую ночь миллиарды существ поднимаются отсюда к поверхности поесть, а на рассвете уходят обратно. Медузы плывут сквозь синий полумрак.</p><div class="f"><div><b class="n">№1</b>крупнейшая миграция на Земле по биомассе</div><div><b class="n">101 атм</b>давление на километре</div></div><small>На фото: медуза на глубине около 600 метров. NOAA</small></article></section>
+<section class="z"><article class="g"><h2>Полуночная зона</h2><p class="r">1000–4000 метров</p><p>Солнца нет совсем. Светятся только живые. Самка удильщика качает перед пастью фонариком, в котором живут светящиеся бактерии.</p><div class="f"><div><b class="n">0</b>солнечного света</div><div><b class="n">~4 °C</b>и почти без перемен круглый год</div></div><small>На фото: медуза в тёмной глубине. NOAA</small></article></section>
+<section class="z"><article class="g"><h2>Абиссаль</h2><p class="r">4000–6000 метров</p><p>Бескрайние илистые равнины. Осьминог дамбо неспешно машет «ушами»-плавниками, а сверху бесконечно идёт «морской снег» из остатков жизни.</p><div class="f"><div><b class="n">~7 км</b>так глубоко встречали дамбо</div><div><b class="n">401 атм</b>давление на 4 километрах</div></div><small>На фото: осьминог дамбо. NOAA</small></article></section>
+<section class="z"><article class="g"><h2>Хадаль</h2><p class="r">6000–10 935 метров</p><p>Океанские желоба. Полупрозрачные рыбы-липарисы живут глубже 8 километров, а на самом дне Бездны Челленджера суетятся рачки.</p><div class="f"><div><b class="n">8336 м</b>самая глубокая рыба, снятая на видео</div><div><b class="n">~1100 атм</b>давление на дне</div></div><small>На фото: медуза, экспедиция у Марианских островов. NOAA</small></article></section>
+<section><article class="g"><h2>Вы на дне</h2><p>Настройте стекло, как в iOS 27: от кристально прозрачного до плотного.</p>
+<label for="s">Прозрачное<span>Тонированное</span></label><input type="range" id="s" value="40">
+<label>Биолюминесценция<input type="checkbox" id="bio" checked></label>
+<label>Капля-линза<input type="checkbox" id="lt" checked></label>
+<div class="f"><button class="btn g" id="sonar">Сонар</button><button class="btn g" id="up">Всплыть</button></div></article></section>
+</main>
+<div id="hud" class="g" aria-live="off"><span><b id="d">0 м</b>глубина</span><span><b id="p">1 атм</b>давление</span><span><b id="t">22 °C</b>вода</span></div>
+<script>
+const $=q=>document.querySelector(q),A=q=>[...document.querySelectorAll(q)],c=$('#c'),x=c.getContext('2d'),S=A('section'),nb=A('nav button');
+const P=A('#ph img').map(m=>m.getAttribute('src')),TAU=Math.PI*2,R=Math.random,D=[0,100,600,2500,5000,10935,10935],T=[22,18,8,4,2,2,2],C=[[32,170,190],[14,120,165],[8,52,105],[3,14,38],[2,8,22],[1,3,10],[1,3,10]];
+let W,H,p=0,cur=-1,glow=true,px=-999,py=-999,parts=[],rings=[];
+const snow=Array.from({length:130},()=>[R(),R(),R()*2+.4,R()]);
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+size();addEventListener('resize',size);
+const lerp=(a,b,f)=>a+(b-a)*f;
+function path(f,fill,blur){x.beginPath();f();x.shadowColor=fill;x.shadowBlur=blur||0;x.fillStyle=fill;x.fill();x.shadowBlur=0}
+const dot=(a,b,r,col,bl)=>path(()=>x.arc(a,b,r,0,TAU),col,bl);
+const oval=(a,b,w,h,col,bl,rot)=>path(()=>x.ellipse(a,b,w,h,rot||0,0,TAU),col,bl);
+function line(col,w,pts){x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.beginPath();pts.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke()}
+const wave=(a,b,len,amp,t,ph,dx,dy)=>Array.from({length:14},(_,i)=>{const k=i/13,s=Math.sin(t*2-k*5+ph)*amp*k;return[a+dx*len*k+dy*s,b+dy*len*k+dx*s]});
+function frame(ms){
+const t=ms/1000*(matchMedia('(prefers-reduced-motion:reduce)').matches?.15:1),y=scrollY+H/2;
+let i=S.findIndex((s,k)=>y<s.offsetTop+s.offsetHeight);if(i<0)i=S.length-1;
+const s=S[i],goal=Math.max(0,Math.min(S.length-1,i+(y-s.offsetTop)/s.offsetHeight-.5));
+p+=(goal-p)*.08;const k=Math.min(Math.floor(p),S.length-2),f=p-k,col=C[k].map((v,j)=>lerp(v,C[k+1][j],f)|0),depth=lerp(D[k],D[k+1],f);
+const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${col})`);g.addColorStop(1,`rgb(${col.map(v=>v*.35|0)})`);let top=0;const im=A('#ph img');im.forEach(m=>{const n=P.indexOf(m.getAttribute('src')),a=Math.max(0,1-Math.abs(p-n-1)*1.35);m.style.opacity=a;if(m.naturalWidth)top=Math.max(top,a)});
+x.clearRect(0,0,W,H);x.globalAlpha=1-.8*top;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;
+snow.forEach(([a,b,r,v],n)=>{const sx=(a*W+Math.sin(t+n)*14)%W,sy=(((b*H+t*12*v-scrollY*r*.15)%H)+H)%H;dot(sx,sy,r,glow&&p>2&&n%7==0?'#6ff7e8':'#ffffff55',n%7?0:10)});
+parts=parts.filter(q=>(q.l-=.012)>0);parts.forEach(q=>{q.x+=q.vx*=.96;q.y+=q.vy*=.96;x.globalAlpha=q.l;dot(q.x,q.y,q.r,q.c,12)});
+rings=rings.filter(q=>q.r<q.m);rings.forEach(q=>{q.r+=7;x.globalAlpha=1-q.r/q.m;x.strokeStyle='#8ffff0';x.lineWidth=2;x.beginPath();x.arc(q.x,q.y,q.r,0,TAU);x.stroke()});x.globalAlpha=1;
+$('#d').textContent=Math.round(depth).toLocaleString('ru')+' м';$('#p').textContent=Math.round(1+depth/10).toLocaleString('ru')+' атм';$('#t').textContent=Math.round(lerp(T[k],T[k+1],f))+' °C';
+const on=Math.max(0,Math.min(4,Math.round(goal)-1));if(on!==cur||ms<2000){cur=on;const b=nb[on],I=$('#ind').style;I.left=b.offsetLeft+'px';I.width=b.offsetWidth+'px'}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function burst(a,b){rings.push({x:a,y:b,r:5,m:150});if(glow)for(let n=0;n<34;n++){const q=R()*TAU,v=R()*7+1;parts.push({x:a,y:b,vx:Math.cos(q)*v,vy:Math.sin(q)*v,r:R()*3+1,l:1,c:R()<.7?'#6ff7e8':'#ff7ac8'})}}
+addEventListener('pointerdown',e=>{if(!e.target.closest('.g,#drop'))burst(e.clientX,e.clientY)});
+addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.g');if(el){const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px')}});
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.15});A('article').forEach(a=>io.observe(a));
+const go=n=>S[n].scrollIntoView();nb.forEach((b,n)=>b.onclick=()=>go(n+1));$('#go').onclick=()=>go(1);$('#up').onclick=()=>go(0);
+$('#sonar').onclick=()=>[0,250,500,750].forEach(d=>setTimeout(()=>rings.push({x:W/2,y:H/2,r:5,m:Math.max(W,H)}),d));
+const glass=v=>{const r=document.documentElement.style;r.setProperty('--tint',v*.0062);r.setProperty('--blur',2+v*.4+'px')};$('#s').oninput=e=>glass(e.target.value);glass(40);
+$('#bio').onchange=e=>glow=e.target.checked;
+const drop=$('#drop');$('#lt').onchange=e=>drop.style.display=e.target.checked?'':'none';
+let off;drop.onpointerdown=e=>{const r=drop.getBoundingClientRect();off=[e.clientX-r.left,e.clientY-r.top];drop.setPointerCapture(e.pointerId)};
+drop.onpointermove=e=>{if(off&&e.buttons){drop.style.right='auto';drop.style.left=e.clientX-off[0]+'px';drop.style.top=e.clientY-off[1]+'px'}};
+// настоящее преломление: только движки Chromium понимают SVG-фильтр в backdrop-filter
+if(navigator.userAgentData){const m=document.createElement('canvas');m.width=m.height=120;const q=m.getContext('2d'),im=q.createImageData(120,120);
+for(let b=0;b<120;b++)for(let a=0;a<120;a++){const dx=(a-60)/60,dy=(b-60)/60,d=Math.min(1,Math.hypot(dx,dy)),e=d**3,o=(b*120+a)*4;im.data.set([128-dx*e*127,128-dy*e*127,128,255],o)}
+q.putImageData(im,0,0);$('#map').setAttribute('href',m.toDataURL());drop.style.backdropFilter='url(#lens) brightness(1.15) saturate(1.5)'}
+</script></body></html>
